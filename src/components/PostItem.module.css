@@ -1,0 +1,109 @@
+.item {
+  position: relative;
+  background: var(--color-wrap);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 180px;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.item.rightCover { grid-template-columns: 1fr 260px; }
+
+.item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(97, 189, 235, 0.16);
+  border-color: var(--red-3);
+}
+
+.coverLink {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  object-fit: cover;
+  transition: transform .5s ease;
+  display: block;
+}
+
+.item:hover .cover { transform: scale(1.05); }
+
+.info {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-bottom: 10px;
+}
+.meta span { display: inline-flex; align-items: center; gap: 4px; }
+.meta .metaIcon {
+  font-family: "reimu-icon" !important;
+  color: var(--red-1);
+  font-size: 13px;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #222;
+  margin: 0 0 8px;
+  line-height: 1.35;
+  transition: color .18s ease;
+}
+.item:hover .title { color: var(--red-1); }
+
+.titleLink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.excerpt {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--color-default);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--red-6);
+  color: var(--red-1);
+  transition: all .18s ease;
+}
+.tag:hover { background: var(--red-1); color: #fff; }
+
+@media (max-width: 760px) {
+  .item, .item.rightCover { grid-template-columns: 1fr; }
+  .coverLink { height: 180px; }
+}

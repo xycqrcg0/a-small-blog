@@ -1,0 +1,89 @@
+// Prisma schema for wumi blog backend
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- 文章 ----------
+model Post {
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique
+  title          String
+  excerpt        String?
+  content        String
+  featuredImage  String?
+  published      Boolean   @default(true)
+  viewCount      Int       @default(0)
+  wordCount      Int       @default(0)
+  tags           String    @default("") // 逗号分隔，SQLite 不支持原生数组
+
+  categoryId     Int?
+  category       Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  comments       Comment[]
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([categoryId])
+  @@index([published])
+  @@index([createdAt])
+}
+
+// ---------- 分类 ----------
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+
+  posts       Post[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ---------- 评论 ----------
+model Comment {
+  id         Int       @id @default(autoincrement())
+  postId     Int
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  author     String
+  email      String?
+  content    String
+  approved   Boolean   @default(true)
+
+  // 支持单层回复（parent -> children）
+  parentId   Int?
+  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies    Comment[] @relation("CommentReplies")
+
+  createdAt  DateTime  @default(now())
+
+  @@index([postId])
+  @@index([parentId])
+}
+
+// ---------- 页面访问统计 ----------
+// 每一次有效访问插入一行，便于后续按路径/日期/UA 做聚合。
+// 对 Post 详情页额外通过 Post.viewCount 做去范化计数（方便列表排序）。
+model PageView {
+  id         Int      @id @default(autoincrement())
+  path       String
+  referer    String?
+  userAgent  String?
+  ip         String?
+  postId     Int?     // 如果访问的是文章详情页，记录 postId 方便按文章统计
+  visitedAt  DateTime @default(now())
+
+  @@index([path])
+  @@index([visitedAt])
+  @@index([postId])
+}
